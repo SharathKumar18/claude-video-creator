@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium 3D Explainer Video Generator — Why Google Gemini Failed</title>
+  <style>
+    :root {
+      --bg-0: #f8fafc;
+      --bg-1: #ffffff;
+      --bg-2: #f1f5f9;
+      --line: #dbe3ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* SCREEN 1: STYLE SELECTOR */
+    #styleScreen {
+      width: 100%;
+      max-width: 1160px;
+      padding: 28px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3.6vw, 40px);
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .style-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+    }
+
+    .style-card {
+      background: var(--bg-1);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .style-card:hover {
+      transform: translateY(-3px);
+      border-color: #4b659b;
+    }
+
+    .style-card.active {
+      border-color: var(--accent);
+      background: var(--bg-2);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-canvas {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      display: block;
+      background: #ffffff;
+    }
+
+    .style-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .badge-default {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .style-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .selector-bar {
+      width: 100%;
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .selected-label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .selected-label strong {
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+    }
+
+    /* SCREEN 2: VIDEO STUDIO WORKSPACE */
+    #studioScreen {
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      padding: 20px 16px 36px;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .controls-panel {
+      width: 100%;
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-strip {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-error {
+      color: #fca5a5;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    /* Fixed 9:16 portrait aspect ratio with centered composition */
+    #stageCanvas {
+      width: min(390px, 90vw);
+      aspect-ratio: 9 / 16;
+      height: auto;
+      border-radius: 18px;
+      border: 2px solid var(--line);
+      background: #ffffff;
+      box-shadow: 0 16px 42px rgba(15, 23, 42, 0.14);
+      display: block;
+    }
+
+    .progress-row {
+      width: min(520px, 94vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STEP 2: VISUAL STYLE SELECTOR -->
+  <section id="styleScreen" aria-label="Visual Style Selector">
+    <span class="eyebrow">Step 1 • Select Visual Direction</span>
+    <h1>Choose Your Explainer Visual Style</h1>
+    <p class="subtitle">
+      Select one visual direction before opening the video timeline. The chosen style governs scene rendering, materials/strokes, camera motion, and export.
+    </p>
+
+    <div class="style-grid" id="styleGrid"></div>
+
+    <div class="selector-bar">
+      <div class="selected-label" id="selectedStyleReadout">
+        Selected style: <strong>Premium 3D Explainer</strong>
+      </div>
+      <button class="btn btn-primary" id="continueBtn" type="button">
+        Continue →
+      </button>
+    </div>
+  </section>
+
+  <!-- VIDEO WORKSPACE -->
+  <section id="studioScreen" aria-label="Video Studio Workspace">
+    <div class="controls-panel">
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="backToStylesBtn" type="button">← Style</button>
+        <label class="btn btn-secondary" for="voiceFileInput">Choose voice file</label>
+        <input id="voiceFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" style="display:none;" />
+        <button class="btn btn-play" id="playPauseBtn" type="button">Play</button>
+        <button class="btn btn-secondary" id="restartBtn" type="button">Restart</button>
+        <button class="btn btn-export" id="saveVideoBtn" type="button">Save video</button>
+      </div>
+      <div class="selected-label" id="activeStyleBadge">
+        Style: <strong>Premium 3D Explainer</strong>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span id="exportStatusText">Ready. Load a voice file or press Play to preview with estimated pacing.</span>
+      <span id="audioSourceText">Audio: none uploaded (estimated 60.0s timeline)</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stageCanvas" width="1080" height="1920"></canvas>
+    </div>
+
+    <div class="progress-row">
+      <span id="curTimeText">0.0s</span>
+      <input id="scrubber" type="range" min="0" max="60" step="0.02" value="0" aria-label="Timeline scrubber" />
+      <span id="totTimeText">60.0s</span>
+    </div>
+  </section>
+
+  <!-- Three.js CDN for Premium 3D Explainer (requires internet connection) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =====================================================================
+      // 1. CONSTANTS, SCRIPT & SCENE TIMELINE DEFINITIONS
+      // =====================================================================
+      const CANVAS_W = 1080;
+      const CANVAS_H = 1920;
+      const TARGET_FPS = 30;
+      const TARGET_BITRATE = 12000000;
+      const DEFAULT_DURATION = 60.0;
+
+      const STORY_SUMMARY = "Why gemini failed";
+
+      const STYLES = [
+        {
+          id: "premium-3d",
+          name: "Premium 3D Explainer",
+          desc: "Dimensional objects, physically inspired materials, rim lighting, depth, and camera orbits."
+        },
+        {
+          id: "whiteboard",
+          name: "Whiteboard Explainer",
+          desc: "Clean light studio board, ink outlines, animated reveals, and structured diagrams."
+        },
+        {
+          id: "chalkboard",
+          name: "Chalkboard Explainer",
+          desc: "Dark slate-green board, chalk strokes, diagrams, and subtle dust particles."
+        },
+        {
+          id: "sketchnote",
+          name: "Sketchnote Explainer",
+          desc: "Warm paper canvas, hand-crafted visual metaphors, callout boxes, and connectors."
+        },
+        {
+          id: "tablet-sketch",
+          name: "Tablet Sketch Explainer",
+          desc: "Digital ink contours, layered shading, perspective framing, and smooth reveals."
+        }
+      ];
+
+      // Exact script beats mapped to normalized 60s baseline proportions (scaled to audio duration)
+      const BASE_BEATS = [
+        {
+          id: 1,
+          startFrac: 0.0,
+          endFrac: 5 / 60,
+          headline: "RESEARCH • SCALE • COMPUTE",
+          subline: "HOW DID GEMINI FALL BEHIND?",
+          pill: "0–5s • HOOK",
+          narration:
+            "Google had world-class AI researchers, billions of users, and incredible computing power. So how did Gemini fall behind in the AI race?"
+        },
+        {
+          id: 2,
+          startFrac: 5 / 60,
+          endFrac: 15 / 60,
+          headline: "2022 CHATGPT WAVE",
+          subline: "SIMPLE CHATBOT CAPTURED ATTENTION",
+          pill: "5–15s • MISSED OPPORTUNITY",
+          narration:
+            "Google was already a pioneer in AI. But when ChatGPT launched in 2022, OpenAI captured the world's attention with a simple chatbot that anyone could use."
+        },
+        {
+          id: 3,
+          startFrac: 15 / 60,
+          endFrac: 28 / 60,
+          headline: "SEARCH DISRUPTION RISK",
+          subline: "SPEED VS. PROTECTING CORE SEARCH",
+          pill: "15–28s • THE BIG MISTAKE",
+          narration:
+            "Google suddenly faced a new threat. Its biggest business, search, could be disrupted by conversational AI. Instead of simply leading the conversation, Google had to respond quickly while protecting its existing business."
+        },
+        {
+          id: 4,
+          startFrac: 28 / 60,
+          endFrac: 42 / 60,
+          headline: "EARLY GEMINI FRICTION",
+          subline: "ACCURACY & IMAGE TRUST SETBACKS",
+          pill: "28–42s • THE GEMINI PROBLEM",
+          narration:
+            "Then came Gemini. But its early launch faced criticism over inaccurate responses and a controversial image-generation feature that produced historically inaccurate depictions of people. These failures damaged trust and created a perception problem for Google."
+        },
+        {
+          id: 5,
+          startFrac: 42 / 60,
+          endFrac: 53 / 60,
+          headline: "NOT A TECH DEFICIT",
+          subline: "RELIABLE PRODUCT AT HIGH SPEED",
+          pill: "42–53s • THE TWIST",
+          narration:
+            "But here's what makes this story interesting: Google didn't lack technology. It faced the challenge of turning powerful research into a reliable product while competing at incredible speed."
+        },
+        {
+          id: 6,
+          startFrac: 53 / 60,
+          endFrac: 1.0,
+          headline: "TECH IS NOT ENOUGH",
+          subline: "EXECUTION & TRUST MATTER EQUALLY",
+          pill: "53–60s • CONCLUSION",
+          narration:
+            "Gemini didn't prove Google couldn't build AI. It proved that in the AI race, having the technology isn't enough. Execution and trust matter just as much."
+        }
+      ];
+
+      // 12 synthesized sound effects tied to scene beats
+      const SFX_EVENTS = [
+        { id: "sfx1", beatIdx: 0, offsetFrac: 0.18, type: "assemblyClink" },
+        { id: "sfx2", beatIdx: 0, offsetFrac: 0.72, type: "softWhoosh" },
+        { id: "sfx3", beatIdx: 1, offsetFrac: 0.25, type: "risingChime" },
+        { id: "sfx4", beatIdx: 1, offsetFrac: 0.75, type: "pulseTick" },
+        { id: "sfx5", beatIdx: 2, offsetFrac: 0.22, type: "lowImpact" },
+        { id: "sfx6", beatIdx: 2, offsetFrac: 0.68, type: "mechShift" },
+        { id: "sfx7", beatIdx: 3, offsetFrac: 0.25, type: "warningPulse" },
+        { id: "sfx8", beatIdx: 3, offsetFrac: 0.70, type: "glassTone" },
+        { id: "sfx9", beatIdx: 4, offsetFrac: 0.30, type: "sweepRiser" },
+        { id: "sfx10", beatIdx: 4, offsetFrac: 0.78, type: "snapLock" },
+        { id: "sfx11", beatIdx: 5, offsetFrac: 0.35, type: "finalChord" },
+        { id: "sfx12", beatIdx: 5, offsetFrac: 0.82, type: "softCadence" }
+      ];
+
+      window.DURATION = DEFAULT_DURATION;
+
+      const appState = {
+        selectedStyleId: "premium-3d",
+        audioBuffer: null,
+        audioElement: null,
+        audioObjectUrl: null,
+        audioFileName: "",
+        isPlaying: false,
+        isRecording: false,
+        currentTime: 0,
+        rafId: null,
+        clockStartPerf: 0,
+        clockOffsetSec: 0,
+        triggeredSfxIds: new Set(),
+        threeReady: false,
+        threeFallbackReason: ""
+      };
+
+      // =====================================================================
+      // 2. DETERMINISTIC MATH & EASING PRIMITIVES
+      // =====================================================================
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeInOutCubic(t) {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function easeOutQuint(t) {
+        const x = clamp01(t);
+        return 1 - Math.pow(1 - x, 5);
+      }
+
+      function seededUnit(seed) {
+        const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      function getScenesForDuration(dur) {
+        const total = Math.max(1, Number(dur) || DEFAULT_DURATION);
+        return BASE_BEATS.map((b) => ({
+          ...b,
+          start: b.startFrac * total,
+          end: b.endFrac * total
+        }));
+      }
+
+      function resolveSceneAt(t) {
+        const scenes = getScenesForDuration(window.DURATION);
+        const clampedT = Math.max(0, Math.min(window.DURATION, Number(t) || 0));
+        for (let i = 0; i < scenes.length; i++) {
+          const s = scenes[i];
+          if (clampedT >= s.start && (clampedT < s.end || i === scenes.length - 1)) {
+            const span = Math.max(0.01, s.end - s.start);
+            return {
+              scene: s,
+              index: i,
+              localT: clampedT - s.start,
+              progress: clamp01((clampedT - s.start) / span)
+            };
+          }
+        }
+        return {
+          scene: scenes[scenes.length - 1],
+          index: scenes.length - 1,
+          localT: 0,
+          progress: 1
+        };
+      }
+
+      // =====================================================================
+      // 3. THREE.JS 3D SCENE ENGINE (PREMIUM 3D EXPLAINER)
+      // =====================================================================
+      const stageCanvas = document.getElementById("stageCanvas");
+      const stage2dCtx = stageCanvas.getContext("2d");
+
+      let glCanvas = null;
+      let renderer3d = null;
+      let scene3d = null;
+      let camera3d = null;
+      let heroGroup = null;
+      let coreMesh = null;
+      let outerRingMesh = null;
+      let innerRingMesh = null;
+      let pillarsGroup = null;
+      let particlesPoints = null;
+      let dirLight = null;
+      let rimLight = null;
+
+      function initThreeEngine() {
+        try {
+          if (typeof window.THREE === "undefined") {
+            appState.threeFallbackReason = "Three.js CDN unavailable (offline or blocked)";
+            return false;
+          }
+          glCanvas = document.createElement("canvas");
+          glCanvas.width = CANVAS_W;
+          glCanvas.height = CANVAS_H;
+
+          renderer3d = new THREE.WebGLRenderer({
+            canvas: glCanvas,
+            antialias: true,
+            alpha: false,
+            preserveDrawingBuffer: true
+          });
+          renderer3d.setSize(CANVAS_W, CANVAS_H, false);
+          renderer3d.setPixelRatio(1);
+          renderer3d.shadowMap.enabled = true;
+          renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer3d.toneMappingExposure = 1.15;
+
+          scene3d = new THREE.Scene();
+          scene3d.background = new THREE.Color(0xf8fafc);
+          scene3d.fog = new THREE.FogExp2(0xf8fafc, 0.018);
+
+          camera3d = new THREE.PerspectiveCamera(42, CANVAS_W / CANVAS_H, 0.1, 100);
+          camera3d.position.set(0, 1.4, 8.6);
+          camera3d.lookAt(0, 0.2, 0);
+
+          const ambient = new THREE.AmbientLight(0x94a3b8, 0.9);
+          scene3d.add(ambient);
+
+          dirLight = new THREE.DirectionalLight(0x38bdf8, 2.3);
+          dirLight.position.set(4.5, 8.0, 6.0);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.set(1024, 1024);
+          scene3d.add(dirLight);
+
+          rimLight = new THREE.PointLight(0xf59e0b, 3.2, 24);
+          rimLight.position.set(-4.5, 2.5, -3.5);
+          scene3d.add(rimLight);
+
+          // Ground shadow-catching floor plane
+          const floorGeo = new THREE.CylinderGeometry(8.5, 8.5, 0.25, 48);
+          const floorMat = new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            roughness: 0.75,
+            metalness: 0.25
+          });
+          const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+          floorMesh.position.set(0, -2.4, 0);
+          floorMesh.receiveShadow = true;
+          scene3d.add(floorMesh);
+
+          // Hero group centered at (0, 0.2, 0)
+          heroGroup = new THREE.Group();
+          heroGroup.position.set(0, 0.2, 0);
+          scene3d.add(heroGroup);
+
+          const coreGeo = new THREE.IcosahedronGeometry(1.15, 1);
+          const coreMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            emissive: 0x0c4a6e,
+            roughness: 0.22,
+            metalness: 0.72
+          });
+          coreMesh = new THREE.Mesh(coreGeo, coreMat);
+          coreMesh.castShadow = true;
+          heroGroup.add(coreMesh);
+
+          const outerRingGeo = new THREE.TorusGeometry(2.05, 0.11, 20, 64);
+          const outerRingMat = new THREE.MeshStandardMaterial({
+            color: 0xf59e0b,
+            roughness: 0.3,
+            metalness: 0.8
+          });
+          outerRingMesh = new THREE.Mesh(outerRingGeo, outerRingMat);
+          outerRingMesh.castShadow = true;
+          heroGroup.add(outerRingMesh);
+
+          const innerRingGeo = new THREE.TorusGeometry(1.58, 0.08, 16, 48);
+          const innerRingMat = new THREE.MeshStandardMaterial({
+            color: 0x22c55e,
+            roughness: 0.35,
+            metalness: 0.65
+          });
+          innerRingMesh = new THREE.Mesh(innerRingGeo, innerRingMat);
+          innerRingMesh.rotation.x = Math.PI * 0.35;
+          heroGroup.add(innerRingMesh);
+
+          // Three modular columns (Research, Scale, Compute / Execution & Trust)
+          pillarsGroup = new THREE.Group();
+          const colGeo = new THREE.CylinderGeometry(0.32, 0.38, 1.5, 24);
+          const colColors = [0x38bdf8, 0xa855f7, 0xf59e0b];
+          for (let i = 0; i < 3; i++) {
+            const mat = new THREE.MeshStandardMaterial({
+              color: colColors[i],
+              roughness: 0.28,
+              metalness: 0.6
+            });
+            const m = new THREE.Mesh(colGeo, mat);
+            m.castShadow = true;
+            pillarsGroup.add(m);
+          }
+          heroGroup.add(pillarsGroup);
+
+          // Depth particle field
+          const pCount = 140;
+          const pPositions = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            pPositions[i * 3] = (seededUnit(i * 3 + 1) - 0.5) * 14;
+            pPositions[i * 3 + 1] = (seededUnit(i * 3 + 2) - 0.5) * 10 + 1;
+            pPositions[i * 3 + 2] = (seededUnit(i * 3 + 3) - 0.5) * 10;
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+          const pMat = new THREE.PointsMaterial({
+            color: 0x7dd3fc,
+            size: 0.08,
+            transparent: true,
+            opacity: 0.65
+          });
+          particlesPoints = new THREE.Points(pGeo, pMat);
+          scene3d.add(particlesPoints);
+
+          appState.threeReady = true;
+          return true;
+        } catch (err) {
+          appState.threeFallbackReason = err && err.message ? err.message : "WebGL init error";
+          appState.threeReady = false;
+          return false;
+        }
+      }
+
+      function updateThreeSceneAt(t, sceneIdx, p) {
+        if (!appState.threeReady || !renderer3d || !scene3d || !camera3d) return;
+        const e = easeInOutCubic(p);
+        const burst = easeOutQuint(p);
+
+        // Distinct scene choreography & camera paths
+        let camX = 0, camY = 1.4, camZ = 8.6;
+        let coreScale = 1.0;
+        let ringSpread = 0.0;
+        let colRadius = 2.65;
+        let colY = 0.0;
+
+        if (sceneIdx === 0) {
+          camX = lerp(-0.8, 0.8, e);
+          camY = lerp(1.3, 1.8, e);
+          camZ = lerp(8.8, 8.0, e);
+          colRadius = lerp(3.4, 2.55, burst);
+          colY = lerp(-0.9, 0.1, burst);
+          dirLight.color.setHex(0x38bdf8);
+          rimLight.color.setHex(0xf59e0b);
+        } else if (sceneIdx === 1) {
+          camX = lerp(0.8, -0.5, e);
+          camY = lerp(1.5, 1.2, e);
+          camZ = lerp(8.2, 7.2, e);
+          coreScale = lerp(0.95, 1.22, e);
+          ringSpread = 0.25 * Math.sin(p * Math.PI);
+          dirLight.color.setHex(0x60a5fa);
+          rimLight.color.setHex(0xc084fc);
+        } else if (sceneIdx === 2) {
+          camX = lerp(-0.9, 0.9, e);
+          camY = lerp(1.7, 1.3, e);
+          camZ = lerp(8.5, 7.6, e);
+          colRadius = lerp(2.2, 2.95, e);
+          dirLight.color.setHex(0xfbbf24);
+          rimLight.color.setHex(0x38bdf8);
+        } else if (sceneIdx === 3) {
+          camX = lerp(0.3, -0.3, e);
+          camY = lerp(1.4, 1.6, e);
+          camZ = lerp(7.8, 6.9, e);
+          ringSpread = lerp(0.55, 0.15, e);
+          coreScale = lerp(1.1, 0.92, e);
+          dirLight.color.setHex(0xf87171);
+          rimLight.color.setHex(0xfbbf24);
+        } else if (sceneIdx === 4) {
+          camX = lerp(-1.1, 0.9, e);
+          camY = lerp(2.0, 1.3, e);
+          camZ = lerp(8.9, 7.5, e);
+          ringSpread = lerp(0.75, 0.0, burst);
+          colY = lerp(0.55, 0.0, burst);
+          dirLight.color.setHex(0x22d3ee);
+          rimLight.color.setHex(0x34d399);
+        } else {
+          camX = lerp(0.4, 0.0, e);
+          camY = lerp(1.5, 1.6, e);
+          camZ = lerp(8.5, 8.1, e);
+          coreScale = 1.06 + 0.04 * Math.sin(t * 2.2);
+          colRadius = 2.55;
+          dirLight.color.setHex(0xfbbf24);
+          rimLight.color.setHex(0x38bdf8);
+        }
+
+        camera3d.position.set(camX, camY, camZ);
+        camera3d.lookAt(0, 0.15, 0);
+
+        heroGroup.position.set(0, 0.25 + Math.sin(t * 1.4) * 0.08, 0);
+        heroGroup.rotation.y = t * 0.45 + e * 0.6;
+
+        coreMesh.scale.setScalar(coreScale);
+        coreMesh.rotation.x = t * 0.7;
+        coreMesh.rotation.y = t * 0.95;
+
+        outerRingMesh.rotation.x = Math.PI * 0.28 + t * 0.55;
+        outerRingMesh.rotation.y = t * 0.4;
+        outerRingMesh.scale.setScalar(1 + ringSpread);
+
+        innerRingMesh.rotation.y = -t * 0.65;
+        innerRingMesh.rotation.z = t * 0.35;
+        innerRingMesh.scale.setScalar(1 - ringSpread * 0.4);
+
+        const cols = pillarsGroup.children;
+        for (let i = 0; i < cols.length; i++) {
+          const angle = t * 0.5 + (i * Math.PI * 2) / 3;
+          cols[i].position.set(
+            Math.cos(angle) * colRadius,
+            colY + Math.sin(t * 2.0 + i) * 0.12,
+            Math.sin(angle) * colRadius
+          );
+          cols[i].rotation.y = -angle;
+        }
+
+        if (particlesPoints) {
+          particlesPoints.rotation.y = t * 0.08;
+        }
+
+        renderer3d.render(scene3d, camera3d);
+      }
+
+      // =====================================================================
+      // 4. STYLE PALETTES, 2D/2.5D RENDERER & COMPOSITED TYPOGRAPHY
+      // =====================================================================
+      function getStyleSpec(styleId) {
+        switch (styleId) {
+          case "whiteboard":
+            return {
+              id: "whiteboard",
+              name: "Whiteboard Explainer",
+              bgTop: "#f8fafc",
+              bgBot: "#e2e8f0",
+              ink: "#0f172a",
+              muted: "#475569",
+              accent: "#2563eb",
+              accentAlt: "#d97706",
+              cardBg: "rgba(255,255,255,0.92)",
+              fontMain: "'Comic Sans MS', 'Marker Felt', Inter, sans-serif",
+              stroke: 4.5
+            };
+          case "chalkboard":
+            return {
+              id: "chalkboard",
+              name: "Chalkboard Explainer",
+              bgTop: "#f8fafc",
+              bgBot: "#e2e8f0",
+              ink: "#0f172a",
+              muted: "#475569",
+              accent: "#fde047",
+              accentAlt: "#7dd3fc",
+              cardBg: "rgba(255, 255, 255, 0.94)",
+              fontMain: "'Comic Sans MS', 'Chalkboard SE', Inter, sans-serif",
+              stroke: 4.0
+            };
+          case "sketchnote":
+            return {
+              id: "sketchnote",
+              name: "Sketchnote Explainer",
+              bgTop: "#fbf4e4",
+              bgBot: "#f1e4c8",
+              ink: "#1e293b",
+              muted: "#475569",
+              accent: "#ea580c",
+              accentAlt: "#0284c7",
+              cardBg: "rgba(255, 253, 247, 0.94)",
+              fontMain: "Inter, -apple-system, sans-serif",
+              stroke: 4.5
+            };
+          case "tablet-sketch":
+            return {
+              id: "tablet-sketch",
+              name: "Tablet Sketch Explainer",
+              bgTop: "#f3efe6",
+              bgBot: "#e4ddd0",
+              ink: "#292524",
+              muted: "#57534e",
+              accent: "#0d9488",
+              accentAlt: "#e11d48",
+              cardBg: "rgba(255, 252, 246, 0.9)",
+              fontMain: "Georgia, 'Times New Roman', serif",
+              stroke: 4.0
+            };
+          case "premium-3d":
+          default:
+            return {
+              id: "premium-3d",
+              name: "Premium 3D Explainer",
+              bgTop: "#ffffff",
+              bgBot: "#eef2f7",
+              ink: "#0f172a",
+              muted: "#475569",
+              accent: "#38bdf8",
+              accentAlt: "#f59e0b",
+              cardBg: "rgba(255, 255, 255, 0.96)",
+              fontMain: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+              stroke: 3.5
+            };
+        }
+      }
+
+      // Premium scene-driven motion graphics renderer. Each beat has its own visual metaphor.
+      function rr(ctx, x, y, w, h, r, fill, stroke = null, line = 1) {
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
+      }
+      function label(ctx, text, x, y, size, color, weight = 700, align = 'center') {
+        ctx.fillStyle = color; ctx.font = `${weight} ${size}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y);
+      }
+      function glow(ctx, x, y, r, color, alpha = .22) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color.replace('ALPHA', String(alpha))); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(x-r, y-r, r*2, r*2);
+      }
+      function line(ctx, x1, y1, x2, y2, color, width = 3, alpha = 1) {
+        ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+      }
+      function drawPremiumScene(ctx, scene, idx, p, t, spec) {
+        const W=CANVAS_W,H=CANVAS_H,cx=W/2, e=easeOutQuint(p), intro=easeOutQuint(Math.min(1,p/.42));
+        const bg=ctx.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#ffffff'); bg.addColorStop(.52,'#f8fafc'); bg.addColorStop(1,'#eaf0f7');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+        glow(ctx, idx%2?790:260, 650, 520, 'rgba(56,189,248,ALPHA)', .18);
+        glow(ctx, idx%2?240:850, 1110, 430, 'rgba(139,92,246,ALPHA)', .14);
+        // Subtle technical grid and drifting dust create depth without clutter.
+        ctx.save(); ctx.globalAlpha=.11; ctx.strokeStyle='#8aa5c9'; ctx.lineWidth=1;
+        for(let x=70;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,1500);ctx.stroke();}
+        for(let y=340;y<1510;y+=70){ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(W-55,y);ctx.stroke();} ctx.restore();
+        for(let i=0;i<34;i++){const x=55+((i*173+Math.sin(t*.3+i)*26)%970),y=350+((i*97+t*13)%1120);ctx.globalAlpha=.12+.15*(.5+.5*Math.sin(t*1.3+i));ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.arc(x,y,1.5+(i%3)*.5,0,Math.PI*2);ctx.fill();} ctx.globalAlpha=1;
+        // Header / progress rail
+        rr(ctx,64,78,952,58,29,'rgba(255,255,255,.055)','rgba(255,255,255,.13)',2);
+        label(ctx,'FIELD NOTES  /  AI & TECHNOLOGY',96,107,22,'#9fb5d3',700,'left');
+        label(ctx,`0${idx+1}  /  06`,984,107,22,'#e2e8f0',800,'right');
+        rr(ctx,64,158,952,4,2,'rgba(255,255,255,.12)'); rr(ctx,64,158,952*((idx+p)/6),2,1,'#38bdf8');
+        // Large cinematic scene stage.
+        const sy=250, sh=1010; rr(ctx,48,sy,984,sh,36,'rgba(5,11,23,.62)','rgba(148,163,184,.18)',2);
+        const lift=(1-intro)*48;
+        ctx.save(); ctx.translate(0,lift); ctx.globalAlpha=intro;
+        if(idx===0){
+          // AI capability: three orbiting capability modules around a luminous core.
+          const x=cx,y=725,rot=t*.28;
+          glow(ctx,x,y,330,'rgba(56,189,248,ALPHA)',.28);
+          ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle='rgba(125,211,252,.65)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,250,104,0,0,Math.PI*2);ctx.stroke();ctx.rotate(-rot*1.8);ctx.strokeStyle='rgba(251,191,36,.8)';ctx.beginPath();ctx.ellipse(0,0,210,75,-.6,0,Math.PI*2);ctx.stroke();ctx.restore();
+          const nodes=[{x:cx-265,y:520,txt:'RESEARCH',col:'#38bdf8'},{x:cx+265,y:520,txt:'BILLIONS OF USERS',col:'#a78bfa'},{x:cx,y:960,txt:'COMPUTE',col:'#fbbf24'}];
+          nodes.forEach((n,i)=>{line(ctx,n.x,n.y,cx,y,n.col,3,.7);glow(ctx,n.x,n.y,110,'rgba(125,211,252,ALPHA)',.16);rr(ctx,n.x-135,n.y-57,270,114,24,'rgba(17,31,54,.96)',n.col,3);label(ctx,n.txt,n.x,n.y,22,'#f8fafc',800);});
+          const pulse=1+.035*Math.sin(t*2.4);ctx.save();ctx.translate(cx,y);ctx.scale(pulse,pulse);const g=ctx.createRadialGradient(-35,-45,8,0,0,100);g.addColorStop(0,'#e0f2fe');g.addColorStop(.35,'#38bdf8');g.addColorStop(1,'#075985');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,93,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#bae6fd';ctx.lineWidth=5;ctx.stroke();ctx.restore();
+          label(ctx,'THE ADVANTAGE WAS ALREADY THERE',cx,1100,25,'#cbd5e1',700);
+        } else if(idx===1){
+          // Chat product breakthrough: floating chat window and expanding adoption wave.
+          const x=cx-260,y=465;glow(ctx,cx,730,400,'rgba(16,185,129,ALPHA)',.16);
+          for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(cx,760,160+i*66,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle=`rgba(52,211,153,${.55-i*.08})`;ctx.lineWidth=4;ctx.stroke();}
+          rr(ctx,x,y,520,510,30,'#f8fafc','rgba(255,255,255,.9)',2);rr(ctx,x,y,520,70,30,'#e2e8f0');ctx.fillStyle='#e2e8f0';ctx.fillRect(x,y+38,520,32);
+          ['#fb7185','#fbbf24','#34d399'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x+28+i*28,y+35,7,0,Math.PI*2);ctx.fill();});
+          rr(ctx,x+28,y+112,355,78,18,'#e2e8f0');label(ctx,'Ask anything…',x+55,y+151,23,'#334155',600,'left');
+          rr(ctx,x+105,y+222,380,92,20,'#dcfce7');label(ctx,'Explain it simply.',x+295,y+268,22,'#166534',700);
+          rr(ctx,x+28,y+338,425,105,20,'#e2e8f0');label(ctx,'Here is the idea, step by step.',x+240,y+378,20,'#334155',700);label(ctx,'Clear. Fast. Conversational.',x+240,y+411,19,'#64748b',600);
+          label(ctx,'A SIMPLE INTERFACE CHANGED THE EXPECTATION',cx,1080,23,'#d1fae5',800);
+        } else if(idx===2){
+          // Search disruption: familiar search bar transforms into a conversational answer.
+          glow(ctx,cx,720,390,'rgba(99,102,241,ALPHA)',.18);
+          rr(ctx,120,475,840,132,34,'rgba(255,255,255,.96)','rgba(255,255,255,.7)',2);label(ctx,'Search the web…',190,540,31,'#64748b',600,'left');
+          ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(885,540,29,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(879,534,10,0,Math.PI*2);ctx.stroke();line(ctx,887,542,899,554,'#fff',5);
+          // Transition arrow built from moving dots.
+          for(let i=0;i<11;i++){const xx=180+i*72+((t*75)%72);ctx.globalAlpha=.25+.65*(i/11);ctx.fillStyle=i%2?'#a78bfa':'#38bdf8';ctx.beginPath();ctx.arc(xx,685+Math.sin(i*.8+t*2)*8,5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+          rr(ctx,150,760,780,260,30,'rgba(19,32,56,.96)','#818cf8',3);rr(ctx,184,797,56,56,18,'#4f46e5');label(ctx,'AI',212,825,23,'#fff',900);
+          label(ctx,'One question → one synthesized answer',555,830,25,'#e0e7ff',800);
+          for(let i=0;i<3;i++){rr(ctx,205,890+i*35,480+(i%2)*155,10,5,`rgba(165,180,252,${.65-i*.12})`);}
+          rr(ctx,720,895,155,85,20,'rgba(251,191,36,.13)','#fbbf24',2);label(ctx,'BUSINESS',797,923,15,'#fbbf24',800);label(ctx,'AT RISK',797,950,20,'#fff',800);
+          label(ctx,'THE QUESTION WAS NO LONGER JUST “WHO HAS THE BEST MODEL?”',cx,1100,20,'#c7d2fe',700);
+        } else if(idx===3){
+          // Reliability failure: output cards, warning marker and trust meter.
+          glow(ctx,cx,720,340,'rgba(248,113,113,ALPHA)',.16);
+          const cards=[{x:135,y:485,w:340,h:300,title:'ANSWER',lines:['Confident tone','Incorrect detail'],col:'#fb7185'},{x:605,y:485,w:340,h:300,title:'IMAGE OUTPUT',lines:['Prompt mismatch','Historical error'],col:'#fbbf24'}];
+          cards.forEach((c,j)=>{ctx.save();ctx.translate(c.x,c.y+(1-e)*70);rr(ctx,0,0,c.w,c.h,24,'rgba(20,29,47,.98)',c.col,3);rr(ctx,22,22,c.w-44,112,16,j?'rgba(251,191,36,.12)':'rgba(248,113,113,.12)');if(j===0){label(ctx,'“',c.w/2,74,65,c.col,900); }else{ctx.strokeStyle=c.col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.w/2,78,37,0,Math.PI*2);ctx.stroke();line(ctx,c.w/2-18,60,c.w/2+18,96,c.col,5);line(ctx,c.w/2+18,60,c.w/2-18,96,c.col,5);}label(ctx,c.title,c.w/2,177,22,'#f8fafc',800);c.lines.forEach((txt,k)=>{rr(ctx,24,205+k*42,c.w-48,30,10,'rgba(255,255,255,.06)');label(ctx,txt,c.w/2,220+k*42,'#cbd5e1',600);});ctx.restore();});
+          line(ctx,480,650,600,650,'#fb7185',4,.8);label(ctx,'TRUST',cx,880,25,'#fca5a5',900);
+          rr(ctx,210,930,660,26,13,'rgba(255,255,255,.12)');rr(ctx,210,930,660*(.72-.2*e),13,7,'#fb7185');
+          label(ctx,'A LAUNCH MOMENT CAN BECOME A TRUST TEST',cx,1090,23,'#fecaca',800);
+        } else if(idx===4){
+          // Research pipeline: ideas move through model, product, reliability gates.
+          glow(ctx,cx,730,370,'rgba(56,189,248,ALPHA)',.17);
+          const stages=[{x:110,title:'RESEARCH',sub:'Capability',c:'#38bdf8'},{x:385,title:'PRODUCT',sub:'Usability',c:'#a78bfa'},{x:660,title:'RELIABILITY',sub:'Evaluation',c:'#fbbf24'}];
+          stages.forEach((s,i)=>{const yy=570+(1-e)*80;rr(ctx,s.x,yy,250,245,26,'rgba(15,27,48,.97)',s.c,3);glow(ctx,s.x+125,yy+76,100,`rgba(${i===0?'56,189,248':i===1?'167,139,250':'251,191,36'},ALPHA)`,.13);ctx.strokeStyle=s.c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x+125,yy+77,37,0,Math.PI*2);ctx.stroke();if(i===0){line(ctx,s.x+102,yy+77,s.x+148,yy+77,s.c,5);line(ctx,s.x+125,yy+54,s.x+125,yy+100,s.c,5);}else if(i===1){rr(ctx,s.x+101,yy+53,48,48,9,null,s.c,4);line(ctx,s.x+110,yy+68,s.x+140,yy+68,s.c,3);line(ctx,s.x+110,yy+81,s.x+135,yy+81,s.c,3);}else{ctx.beginPath();ctx.moveTo(s.x+105,yy+78);ctx.lineTo(s.x+120,yy+92);ctx.lineTo(s.x+148,yy+59);ctx.stroke();}label(ctx,s.title,s.x+125,yy+151,20,'#f8fafc',900);label(ctx,s.sub,s.x+125,yy+190,21,'#cbd5e1',600);if(i<2){line(ctx,s.x+253,yy+120,s.x+270,yy+120,'#94a3b8',4);ctx.beginPath();ctx.moveTo(s.x+262,yy+111);ctx.lineTo(s.x+272,yy+120);ctx.lineTo(s.x+262,yy+129);ctx.strokeStyle='#94a3b8';ctx.lineWidth=4;ctx.stroke();}});
+          label(ctx,'A STRONG MODEL IS ONLY THE FIRST MILE',cx,950,26,'#bae6fd',800);
+          rr(ctx,180,1010,720,70,20,'rgba(56,189,248,.10)','rgba(56,189,248,.5)',2);label(ctx,'Ship fast  +  verify deeply  +  earn trust',cx,1045,24,'#e0f2fe',800);
+        } else {
+          // Closing thesis: three pillars lock into a single balanced system.
+          glow(ctx,cx,730,390,'rgba(56,189,248,ALPHA)',.2);
+          const pillars=[{x:180,txt:'TECHNOLOGY',c:'#38bdf8'},{x:540,txt:'EXECUTION',c:'#a78bfa'},{x:900,txt:'TRUST',c:'#fbbf24'}];
+          pillars.forEach((a,i)=>{const y=730+Math.sin(t*1.2+i*1.7)*13;ctx.save();ctx.translate(a.x,y);ctx.transform(1,0,-.18,1,0,0);rr(ctx,-125,-140,250,280,24,'rgba(16,29,51,.98)',a.c,4);ctx.fillStyle=a.c;ctx.globalAlpha=.15;ctx.fillRect(-125,-140,250,280);ctx.globalAlpha=1;ctx.strokeStyle=a.c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-55,42,0,Math.PI*2);ctx.stroke();if(i===0){line(ctx,-22,-55,22,-55,a.c,5);line(ctx,0,-77,0,-33,a.c,5);}else if(i===1){line(ctx,-23,-65,-2,-43,a.c,5);line(ctx,-2,-43,25,-75,a.c,5);}else{ctx.beginPath();ctx.moveTo(-20,-53);ctx.lineTo(-4,-37);ctx.lineTo(25,-75);ctx.stroke();}label(ctx,a.txt,0,30,19,'#f8fafc',900);ctx.restore();});
+          line(ctx,305,730,415,730,'#94a3b8',4,.75);line(ctx,665,730,775,730,'#94a3b8',4,.75);
+          rr(ctx,145,1010,790,95,28,'rgba(255,255,255,.06)','rgba(255,255,255,.18)',2);label(ctx,'TECHNOLOGY GETS YOU IN THE RACE.',cx,1042,24,'#f8fafc',800);label(ctx,'TRUST & EXECUTION HELP YOU WIN IT.',cx,1075,24,'#38bdf8',900);
+        }
+        ctx.restore();
+        // Footer title: kinetic entrance with controlled line wrapping.
+        const titleY=1370+(1-intro)*38;
+        rr(ctx,64,1298,952,300,30,'rgba(5,10,20,.82)','rgba(148,163,184,.22)',2);
+        rr(ctx,88,1330,8,58,4,idx===3?'#fb7185':'#38bdf8');
+        label(ctx,scene.headline,cx,titleY,idx===0?37:39,'#f8fafc',900);
+        label(ctx,scene.subline,cx,titleY+68,25,idx===3?'#fda4af':'#9fb5d3',700);
+        // Scene-specific progress accent / active word-like pulse.
+        const pulse=.45+.35*(.5+.5*Math.sin(t*3.5)); rr(ctx,88,1517,904,5,3,'rgba(255,255,255,.10)');rr(ctx,88,1517,904*((idx+p)/6),5,3,idx===3?'#fb7185':`rgba(56,189,248,${pulse+.25})`);
+        label(ctx,'BEYOND THE STACK',cx,1557,17,'#7185a5',800);
+      }
+
+      function draw2DStyleIllustration(ctx, spec, scene, sceneIdx, p, t) {
+        // Non-premium styles share the same editorial layout while preserving their palette.
+        if(spec.id==='premium-3d'){drawPremiumScene(ctx,scene,sceneIdx,p,t,spec);return;}
+        const W=CANVAS_W,H=CANVAS_H,cx=W/2;const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,spec.bgTop);bg.addColorStop(1,spec.bgBot);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle=spec.ink;ctx.lineWidth=2;for(let x=50;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,200);ctx.lineTo(x,1650);ctx.stroke();}ctx.restore();
+        rr(ctx,48,240,984,1040,32,spec.cardBg,spec.ink,3);label(ctx,scene.pill,cx,320,27,spec.accent,800);label(ctx,scene.headline,cx,415,42,spec.ink,900);
+        const labels=sceneIdx===0?['RESEARCH','USERS','COMPUTE']:sceneIdx===1?['PIONEER','CHATGPT','SIMPLE UX']:sceneIdx===2?['SEARCH','CONVERSATION','BUSINESS']:sceneIdx===3?['ACCURACY','IMAGE OUTPUT','TRUST']:sceneIdx===4?['RESEARCH','PRODUCT','RELIABILITY']:['TECHNOLOGY','EXECUTION','TRUST'];
+        labels.forEach((v,i)=>{const x=130+i*280,y=600+Math.sin(t*1.5+i)*10;rr(ctx,x,y,260,260,24,i===1?spec.accentAlt:spec.accent,null);label(ctx,v,x+130,y+130,23,'#fff',900);if(i<2)line(ctx,x+265,y+130,x+285,y+130,spec.ink,4);});
+        label(ctx,scene.subline,cx,1000,27,spec.muted,700);rr(ctx,64,1370,952,200,24,spec.cardBg,spec.ink,2);label(ctx,scene.headline,cx,1430,37,spec.ink,900);label(ctx,scene.subline,cx,1500,24,spec.accentAlt,700);
+      }
+
+      function drawSharpOverlay(ctx, spec, scene, p, t) {
+        // Premium renderer owns its typography; avoid redundant title cards over the artwork.
+        if(spec.id==='premium-3d') return;
+        const cx=CANVAS_W/2;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';rr(ctx,cx-240,190,480,56,28,spec.cardBg,spec.accent,2);label(ctx,scene.pill,cx,218,23,spec.accent,800);ctx.restore();
+      }
+
+      // Deterministic frame renderer: every timestamp is independently renderable.
+      window.renderAt = function (t) {
+        const numericT=Number(t);const clampedT=Math.max(0,Math.min(window.DURATION,Number.isFinite(numericT)?numericT:0));
+        appState.currentTime=clampedT;const {scene,index,progress}=resolveSceneAt(clampedT);const spec=getStyleSpec(appState.selectedStyleId);
+        stage2dCtx.save();stage2dCtx.clearRect(0,0,CANVAS_W,CANVAS_H);
+        // Scene-specific motion graphics render consistently on machines with or without WebGL.
+        draw2DStyleIllustration(stage2dCtx,spec,scene,index,progress,clampedT);
+        drawSharpOverlay(stage2dCtx,spec,scene,progress,clampedT);stage2dCtx.restore();
+        curTimeText.textContent=`${clampedT.toFixed(1)}s`;scrubber.value=clampedT.toFixed(2);
+      };
+
+      // 5. CENTRALIZED SOUND EFFECT SCHEDULER: window.scheduleSfx
+      // =====================================================================
+      function playSynthTone(ctx, dest, t0, freqStart, freqEnd, dur, type, peakGain) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd && freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), t0 + dur);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      window.scheduleSfx = function (audioCtx, destination, startTime) {
+        if (!audioCtx || !destination) return;
+        const base = Math.max(audioCtx.currentTime, Number(startTime) || 0);
+        const scenes = getScenesForDuration(window.DURATION);
+
+        for (const ev of SFX_EVENTS) {
+          const sc = scenes[ev.beatIdx];
+          if (!sc) continue;
+          const trigTime = sc.start + (sc.end - sc.start) * ev.offsetFrac;
+          if (trigTime >= base - 0.02 && trigTime <= base + 0.12) {
+            const at = Math.max(base, trigTime);
+            switch (ev.type) {
+              case "assemblyClink":
+                playSynthTone(audioCtx, destination, at, 520, 780, 0.14, "triangle", 0.12);
+                break;
+              case "softWhoosh":
+                playSynthTone(audioCtx, destination, at, 220, 440, 0.22, "sine", 0.09);
+                break;
+              case "risingChime":
+                playSynthTone(audioCtx, destination, at, 587.33, 880, 0.25, "sine", 0.11);
+                break;
+              case "pulseTick":
+                playSynthTone(audioCtx, destination, at, 920, 920, 0.07, "triangle", 0.09);
+                break;
+              case "lowImpact":
+                playSynthTone(audioCtx, destination, at, 150, 58, 0.24, "sine", 0.16);
+                break;
+              case "mechShift":
+                playSynthTone(audioCtx, destination, at, 310, 460, 0.16, "square", 0.05);
+                break;
+              case "warningPulse":
+                playSynthTone(audioCtx, destination, at, 420, 310, 0.2, "sawtooth", 0.05);
+                break;
+              case "glassTone":
+                playSynthTone(audioCtx, destination, at, 1174.66, 987.77, 0.22, "sine", 0.08);
+                break;
+              case "sweepRiser":
+                playSynthTone(audioCtx, destination, at, 260, 680, 0.3, "triangle", 0.1);
+                break;
+              case "snapLock":
+                playSynthTone(audioCtx, destination, at, 660, 990, 0.12, "triangle", 0.12);
+                break;
+              case "finalChord":
+                playSynthTone(audioCtx, destination, at, 440, 440, 0.36, "triangle", 0.1);
+                playSynthTone(audioCtx, destination, at + 0.04, 659.25, 659.25, 0.36, "sine", 0.09);
+                break;
+              case "softCadence":
+              default:
+                playSynthTone(audioCtx, destination, at, 523.25, 783.99, 0.28, "sine", 0.1);
+                break;
+            }
+          }
+        }
+      };
+
+      // =====================================================================
+      // 6. STYLE SELECTOR PREVIEWS & NAVIGATION
+      // =====================================================================
+      const styleScreen = document.getElementById("styleScreen");
+      const studioScreen = document.getElementById("studioScreen");
+      const styleGrid = document.getElementById("styleGrid");
+      const selectedStyleReadout = document.getElementById("selectedStyleReadout");
+      const activeStyleBadge = document.getElementById("activeStyleBadge");
+      const continueBtn = document.getElementById("continueBtn");
+      const backToStylesBtn = document.getElementById("backToStylesBtn");
+
+      function renderStylePreview(canvas, styleId) {
+        const pctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        pctx.save();
+
+        if (styleId === "premium-3d") {
+          const g = pctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, "#ffffff");
+          g.addColorStop(1, "#e2e8f0");
+          pctx.fillStyle = g;
+          pctx.fillRect(0, 0, w, h);
+          pctx.strokeStyle = "#f59e0b";
+          pctx.lineWidth = 4;
+          pctx.beginPath();
+          pctx.ellipse(w / 2, h / 2, 74, 34, -0.25, 0, Math.PI * 2);
+          pctx.stroke();
+          pctx.fillStyle = "#38bdf8";
+          pctx.beginPath();
+          pctx.arc(w / 2, h / 2, 36, 0, Math.PI * 2);
+          pctx.fill();
+        } else if (styleId === "whiteboard") {
+          pctx.fillStyle = "#f8fafc";
+          pctx.fillRect(0, 0, w, h);
+          pctx.strokeStyle = "#0f172a";
+          pctx.lineWidth = 3;
+          pctx.strokeRect(24, 24, w - 48, h - 48);
+          pctx.strokeStyle = "#2563eb";
+          pctx.lineWidth = 4;
+          pctx.beginPath();
+          pctx.moveTo(46, h - 56);
+          pctx.lineTo(w - 50, 56);
+          pctx.stroke();
+        } else if (styleId === "chalkboard") {
+          pctx.fillStyle = "#f8fafc";
+          pctx.fillRect(0, 0, w, h);
+          pctx.strokeStyle = "#cbd5e1";
+          pctx.lineWidth = 10;
+          pctx.strokeRect(6, 6, w - 12, h - 12);
+          pctx.strokeStyle = "#2563eb";
+          pctx.lineWidth = 3;
+          pctx.beginPath();
+          pctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2);
+          pctx.stroke();
+        } else if (styleId === "sketchnote") {
+          pctx.fillStyle = "#fbf4e4";
+          pctx.fillRect(0, 0, w, h);
+          pctx.fillStyle = "#fffdf7";
+          pctx.strokeStyle = "#1e293b";
+          pctx.lineWidth = 3;
+          pctx.fillRect(28, 34, 110, 86);
+          pctx.strokeRect(28, 34, 110, 86);
+          pctx.fillStyle = "#ea580c";
+          pctx.fillRect(166, 92, 108, 86);
+          pctx.strokeRect(166, 92, 108, 86);
+        } else {
+          // tablet-sketch
+          pctx.fillStyle = "#f3efe6";
+          pctx.fillRect(0, 0, w, h);
+          pctx.fillStyle = "rgba(13, 148, 136, 0.25)";
+          pctx.beginPath();
+          pctx.arc(190, 110, 52, 0, Math.PI * 2);
+          pctx.fill();
+          pctx.strokeStyle = "#292524";
+          pctx.lineWidth = 3.5;
+          pctx.strokeRect(42, 62, 125, 95);
+        }
+        pctx.restore();
+      }
+
+      function buildStyleCards() {
+        styleGrid.innerHTML = "";
+        STYLES.forEach((st) => {
+          const card = document.createElement("div");
+          card.className = "style-card" + (st.id === appState.selectedStyleId ? " active" : "");
+          card.dataset.styleId = st.id;
+          card.innerHTML = `
+            <canvas class="preview-canvas" width="320" height="240"></canvas>
+            <div class="style-title">
+              <span>${st.name}</span>${st.id === "premium-3d" ? '<span class="badge-default">Default</span>' : ""}
+            </div>
+            <p class="style-desc">${st.desc}</p>
+          `;
+          renderStylePreview(card.querySelector("canvas"), st.id);
+          card.addEventListener("click", () => {
+            appState.selectedStyleId = st.id;
+            document.querySelectorAll(".style-card").forEach((el) => {
+              el.classList.toggle("active", el.dataset.styleId === st.id);
+            });
+            selectedStyleReadout.innerHTML = `Selected style: <strong>${st.name}</strong>`; }); styleGrid.appendChild(card); }); }  function syncStudioStyleBadge() { const spec = getStyleSpec(appState.selectedStyleId); activeStyleBadge.innerHTML = `Style: <strong>${spec.name}</strong>`;
+        if (spec.id === "premium-3d" && !appState.threeReady && !appState.threeFallbackReason) {
+          initThreeEngine();
+        }
+        if (spec.id === "premium-3d" && appState.threeFallbackReason) {
+          setStatus(
+            `3D WebGL fallback active (${appState.threeFallbackReason}) — rendering 2.5D layered canvas.`,
+            true
+          );
+        }
+      }
+
+      continueBtn.addEventListener("click", () => {
+        styleScreen.style.display = "none";
+        studioScreen.style.display = "flex";
+        syncStudioStyleBadge();
+        window.renderAt(appState.currentTime);
+      });
+
+      backToStylesBtn.addEventListener("click", () => {
+        stopPlayback();
+        studioScreen.style.display = "none";
+        styleScreen.style.display = "flex";
+      });
+
+      // =====================================================================
+      // 7. AUDIO UPLOAD, PLAYBACK, RESTART & EXPORT CONTROLS
+      // =====================================================================
+      const voiceFileInput = document.getElementById("voiceFileInput");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const saveVideoBtn = document.getElementById("saveVideoBtn");
+      const scrubber = document.getElementById("scrubber");
+      const curTimeText = document.getElementById("curTimeText");
+      const totTimeText = document.getElementById("totTimeText");
+      const exportStatusText = document.getElementById("exportStatusText");
+      const audioSourceText = document.getElementById("audioSourceText");
+
+      let sharedAudioCtx = null;
+
+      function getAudioContext() {
+        if (!sharedAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) {
+            throw new Error("Web Audio API is not supported in this browser.");
+          }
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === "suspended") {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      }
+
+      function setStatus(msg, isError = false) {
+        exportStatusText.textContent = msg;
+        exportStatusText.className = isError ? "status-error" : "";
+      }
+
+      function updateDurationUI(durSec) {
+        const d = Math.max(0.5, Number(durSec) || DEFAULT_DURATION);
+        window.DURATION = d;
+        scrubber.max = d.toFixed(2);
+        totTimeText.textContent = `${d.toFixed(1)}s`;
+      }
+
+      function stopPlayback() {
+        appState.isPlaying = false;
+        playPauseBtn.textContent = "Play";
+        if (appState.rafId) {
+          cancelAnimationFrame(appState.rafId);
+          appState.rafId = null;
+        }
+        if (appState.audioElement) {
+          try {
+            appState.audioElement.pause();
+          } catch (_) {}
+        }
+      }
+
+      function fireDueSfxInRange(ctx, dest, prevT, curT) {
+        const scenes = getScenesForDuration(window.DURATION);
+        for (const ev of SFX_EVENTS) {
+          if (appState.triggeredSfxIds.has(ev.id)) continue;
+          const sc = scenes[ev.beatIdx];
+          if (!sc) continue;
+          const trigTime = sc.start + (sc.end - sc.start) * ev.offsetFrac;
+          if (trigTime > prevT && trigTime <= curT + 0.02) {
+            appState.triggeredSfxIds.add(ev.id);
+            window.scheduleSfx(ctx, dest, ctx.currentTime);
+          }
+        }
+      }
+
+      voiceFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        stopPlayback();
+
+        try {
+          setStatus("Decoding uploaded voice-over audio...");
+          const ctx = getAudioContext();
+          const arrayBuf = await file.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+
+          if (appState.audioObjectUrl) {
+            URL.revokeObjectURL(appState.audioObjectUrl);
+          }
+          appState.audioBuffer = decoded;
+          appState.audioFileName = file.name;
+          appState.audioObjectUrl = URL.createObjectURL(file);
+          appState.audioElement = new Audio(appState.audioObjectUrl);
+
+          updateDurationUI(decoded.duration);
+          appState.currentTime = 0;
+          appState.triggeredSfxIds.clear();
+          audioSourceText.textContent = `Audio: ${file.name} (${decoded.duration.toFixed(1)}s)`;
+          setStatus("Voice-over loaded. Press Play to preview or Save video to export.");
+          window.renderAt(0);
+        } catch (err) {
+          console.error("Audio upload failed:", err);
+          setStatus(`Could not load audio: ${err && err.message ? err.message : "Unsupported or invalid audio file"}`, true);
+        }
+      });
+
+      function startPlayback() {
+        if (appState.isPlaying) return;
+        if (appState.currentTime >= window.DURATION) appState.currentTime = 0;
+        appState.isPlaying = true;
+        appState.clockOffsetSec = appState.currentTime;
+        appState.clockStartPerf = performance.now();
+        playPauseBtn.textContent = "Pause";
+
+        if (appState.audioElement) {
+          appState.audioElement.currentTime = Math.min(appState.currentTime, appState.audioElement.duration || 0);
+          appState.audioElement.play().catch((err) => {
+            console.warn("Audio playback could not start:", err);
+            setStatus("Playback started visually, but the browser blocked audio. Click Play again to allow audio.", true);
+          });
+        }
+
+        const tick = (now) => {
+          if (!appState.isPlaying) return;
+          let t = appState.clockOffsetSec + (now - appState.clockStartPerf) / 1000;
+          if (appState.audioElement && !appState.audioElement.paused && Number.isFinite(appState.audioElement.currentTime)) {
+            t = appState.audioElement.currentTime;
+          }
+          if (t >= window.DURATION) {
+            appState.currentTime = window.DURATION;
+            window.renderAt(window.DURATION);
+            stopPlayback();
+            return;
+          }
+          appState.currentTime = t;
+          window.renderAt(t);
+          appState.rafId = requestAnimationFrame(tick);
+        };
+        appState.rafId = requestAnimationFrame(tick);
+      }
+
+      playPauseBtn.addEventListener("click", () => {
+        if (appState.isPlaying) stopPlayback();
+        else startPlayback();
+      });
+
+      restartBtn.addEventListener("click", () => {
+        stopPlayback();
+        appState.currentTime = 0;
+        appState.triggeredSfxIds.clear();
+        if (appState.audioElement) appState.audioElement.currentTime = 0;
+        window.renderAt(0);
+        setStatus("Timeline restarted.");
+      });
+
+      scrubber.addEventListener("input", () => {
+        const t = Math.max(0, Math.min(window.DURATION, Number(scrubber.value) || 0));
+        appState.currentTime = t;
+        if (appState.audioElement) appState.audioElement.currentTime = Math.min(t, appState.audioElement.duration || 0);
+        window.renderAt(t);
+      });
+
+      async function exportVideo() {
+        if (appState.isRecording) return;
+        if (!window.MediaRecorder || !stageCanvas.captureStream) {
+          setStatus("This browser does not support canvas video recording. Try the latest Chrome or Edge.", true);
+          return;
+        }
+        stopPlayback();
+        appState.isRecording = true;
+        saveVideoBtn.disabled = true;
+        const oldLabel = saveVideoBtn.textContent;
+        saveVideoBtn.textContent = "Preparing…";
+        let exportStream = null;
+        let recorder = null;
+        let audioSource = null;
+        let audioDest = null;
+        let exportAudio = null;
+        let exportUrl = null;
+        const chunks = [];
+        try {
+          const fps = TARGET_FPS;
+          const canvasStream = stageCanvas.captureStream(fps);
+          const ctx = getAudioContext();
+          audioDest = ctx.createMediaStreamDestination();
+          if (appState.audioBuffer) {
+            audioSource = ctx.createBufferSource();
+            audioSource.buffer = appState.audioBuffer;
+            audioSource.connect(audioDest);
+          }
+          exportStream = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...(appState.audioBuffer ? audioDest.stream.getAudioTracks() : [])
+          ]);
+          const mimeCandidates = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+          const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+          recorder = new MediaRecorder(exportStream, { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: TARGET_BITRATE });
+          recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+          const stopped = new Promise((resolve, reject) => {
+            recorder.onstop = resolve;
+            recorder.onerror = (ev) => reject(ev.error || new Error("Video recording failed"));
+          });
+          appState.currentTime = 0;
+          appState.triggeredSfxIds.clear();
+          window.renderAt(0);
+          recorder.start(250);
+          saveVideoBtn.textContent = "Rendering…";
+          setStatus(`Recording ${fps} FPS video${appState.audioBuffer ? " with narration" : " without narration"}. Keep this tab open…`);
+          if (audioSource) audioSource.start(0);
+          const start = performance.now();
+          await new Promise((resolve) => {
+            const draw = (now) => {
+              const t = Math.min(window.DURATION, (now - start) / 1000);
+              appState.currentTime = t;
+              window.renderAt(t);
+              setStatus(`Rendering video… ${Math.round((t / window.DURATION) * 100)}%`);
+              if (t >= window.DURATION) resolve();
+              else requestAnimationFrame(draw);
+            };
+            requestAnimationFrame(draw);
+          });
+          await new Promise((resolve) => setTimeout(resolve, 180));
+          recorder.stop();
+          await stopped;
+          const actualType = recorder.mimeType || mimeType || "video/webm";
+          const isMp4 = actualType.includes("mp4");
+          const blob = new Blob(chunks, { type: actualType });
+          exportUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = exportUrl;
+          a.download = `explainer-video.${isMp4 ? "mp4" : "webm"}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setStatus(`Export complete (${(blob.size / (1024 * 1024)).toFixed(1)} MB). Format: ${isMp4 ? "MP4" : "WebM"}${isMp4 ? "" : ". This browser did not provide MP4 encoding; the file was saved honestly as WebM."}`);
+        } catch (err) {
+          console.error("Export failed:", err);
+          setStatus(`Export failed: ${err && err.message ? err.message : "Unknown error"}`, true);
+        } finally {
+          if (audioSource) { try { audioSource.stop(); } catch (_) {} try { audioSource.disconnect(); } catch (_) {} }
+          if (exportStream) exportStream.getTracks().forEach((track) => track.stop());
+          if (exportUrl) setTimeout(() => URL.revokeObjectURL(exportUrl), 60000);
+          appState.isRecording = false;
+          saveVideoBtn.disabled = false;
+          saveVideoBtn.textContent = oldLabel || "Save video";
+          appState.currentTime = 0;
+          if (appState.audioElement) appState.audioElement.currentTime = 0;
+          window.renderAt(0);
+        }
+      }
+      saveVideoBtn.addEventListener("click", exportVideo);
+
+      // Ensure navigation and the first preview work even if optional WebGL fails.
+      continueBtn.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          continueBtn.click();
+        }
+      });
+
+      buildStyleCards();
+      window.renderAt(0);
+    })();
+  </script>
+</body>
+</html>
