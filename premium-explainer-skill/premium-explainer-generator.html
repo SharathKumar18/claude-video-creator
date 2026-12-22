@@ -1098,75 +1098,118 @@
       const continueBtn = document.getElementById("continueBtn");
       const backToStylesBtn = document.getElementById("backToStylesBtn");
 
+      // Preload style background images
+      const styleBgImages = {};
+      const styleBgPaths = {
+        "premium-3d": "assets/premium-3d.png",
+        "whiteboard": "assets/whiteboard.png",
+        "chalkboard": "assets/chalkboard.png",
+        "sketchnote": "assets/sketchnote.png",
+        "tablet-sketch": "assets/tablet-sketch.png"
+      };
+
+      function preloadStyleImages() {
+        Object.entries(styleBgPaths).forEach(([id, path]) => {
+          const img = new Image();
+          img.src = path;
+          styleBgImages[id] = img;
+        });
+      }
+
       function renderStylePreview(canvas, styleId) {
         const pctx = canvas.getContext("2d");
         const w = canvas.width;
         const h = canvas.height;
         pctx.save();
 
-        if (styleId === "premium-3d") {
-          const g = pctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, "#ffffff");
-          g.addColorStop(1, "#e2e8f0");
-          pctx.fillStyle = g;
-          pctx.fillRect(0, 0, w, h);
-          pctx.strokeStyle = "#f59e0b";
-          pctx.lineWidth = 4;
-          pctx.beginPath();
-          pctx.ellipse(w / 2, h / 2, 74, 34, -0.25, 0, Math.PI * 2);
-          pctx.stroke();
-          pctx.fillStyle = "#38bdf8";
-          pctx.beginPath();
-          pctx.arc(w / 2, h / 2, 36, 0, Math.PI * 2);
-          pctx.fill();
-        } else if (styleId === "whiteboard") {
-          pctx.fillStyle = "#f8fafc";
-          pctx.fillRect(0, 0, w, h);
-          pctx.strokeStyle = "#0f172a";
-          pctx.lineWidth = 3;
-          pctx.strokeRect(24, 24, w - 48, h - 48);
-          pctx.strokeStyle = "#2563eb";
-          pctx.lineWidth = 4;
-          pctx.beginPath();
-          pctx.moveTo(46, h - 56);
-          pctx.lineTo(w - 50, 56);
-          pctx.stroke();
-        } else if (styleId === "chalkboard") {
-          pctx.fillStyle = "#f8fafc";
-          pctx.fillRect(0, 0, w, h);
-          pctx.strokeStyle = "#cbd5e1";
-          pctx.lineWidth = 10;
-          pctx.strokeRect(6, 6, w - 12, h - 12);
-          pctx.strokeStyle = "#2563eb";
-          pctx.lineWidth = 3;
-          pctx.beginPath();
-          pctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2);
-          pctx.stroke();
-        } else if (styleId === "sketchnote") {
-          pctx.fillStyle = "#fbf4e4";
-          pctx.fillRect(0, 0, w, h);
-          pctx.fillStyle = "#fffdf7";
-          pctx.strokeStyle = "#1e293b";
-          pctx.lineWidth = 3;
-          pctx.fillRect(28, 34, 110, 86);
-          pctx.strokeRect(28, 34, 110, 86);
-          pctx.fillStyle = "#ea580c";
-          pctx.fillRect(166, 92, 108, 86);
-          pctx.strokeRect(166, 92, 108, 86);
+        // Try to use the actual background image
+        const bgImg = styleBgImages[styleId];
+        if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+          // Draw image filling the canvas while preserving aspect ratio (cover)
+          const imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+          const canvasRatio = w / h;
+          let sx, sy, sw, sh;
+          if (imgRatio > canvasRatio) {
+            sh = bgImg.naturalHeight;
+            sw = sh * canvasRatio;
+            sx = (bgImg.naturalWidth - sw) / 2;
+            sy = 0;
+          } else {
+            sw = bgImg.naturalWidth;
+            sh = sw / canvasRatio;
+            sy = (bgImg.naturalHeight - sh) / 2;
+            sx = 0;
+          }
+          pctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, w, h);
         } else {
-          // tablet-sketch
-          pctx.fillStyle = "#f3efe6";
-          pctx.fillRect(0, 0, w, h);
-          pctx.fillStyle = "rgba(13, 148, 136, 0.25)";
-          pctx.beginPath();
-          pctx.arc(190, 110, 52, 0, Math.PI * 2);
-          pctx.fill();
-          pctx.strokeStyle = "#292524";
-          pctx.lineWidth = 3.5;
-          pctx.strokeRect(42, 62, 125, 95);
+          // Fallback: programmatic backgrounds
+          if (styleId === "premium-3d") {
+            const g = pctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#ffffff");
+            g.addColorStop(1, "#e2e8f0");
+            pctx.fillStyle = g;
+            pctx.fillRect(0, 0, w, h);
+            pctx.strokeStyle = "#f59e0b";
+            pctx.lineWidth = 4;
+            pctx.beginPath();
+            pctx.ellipse(w / 2, h / 2, 74, 34, -0.25, 0, Math.PI * 2);
+            pctx.stroke();
+            pctx.fillStyle = "#38bdf8";
+            pctx.beginPath();
+            pctx.arc(w / 2, h / 2, 36, 0, Math.PI * 2);
+            pctx.fill();
+          } else if (styleId === "whiteboard") {
+            pctx.fillStyle = "#f8fafc";
+            pctx.fillRect(0, 0, w, h);
+            pctx.strokeStyle = "#0f172a";
+            pctx.lineWidth = 3;
+            pctx.strokeRect(24, 24, w - 48, h - 48);
+            pctx.strokeStyle = "#2563eb";
+            pctx.lineWidth = 4;
+            pctx.beginPath();
+            pctx.moveTo(46, h - 56);
+            pctx.lineTo(w - 50, 56);
+            pctx.stroke();
+          } else if (styleId === "chalkboard") {
+            pctx.fillStyle = "#f8fafc";
+            pctx.fillRect(0, 0, w, h);
+            pctx.strokeStyle = "#cbd5e1";
+            pctx.lineWidth = 10;
+            pctx.strokeRect(6, 6, w - 12, h - 12);
+            pctx.strokeStyle = "#2563eb";
+            pctx.lineWidth = 3;
+            pctx.beginPath();
+            pctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2);
+            pctx.stroke();
+          } else if (styleId === "sketchnote") {
+            pctx.fillStyle = "#fbf4e4";
+            pctx.fillRect(0, 0, w, h);
+            pctx.fillStyle = "#fffdf7";
+            pctx.strokeStyle = "#1e293b";
+            pctx.lineWidth = 3;
+            pctx.fillRect(28, 34, 110, 86);
+            pctx.strokeRect(28, 34, 110, 86);
+            pctx.fillStyle = "#ea580c";
+            pctx.fillRect(166, 92, 108, 86);
+            pctx.strokeRect(166, 92, 108, 86);
+          } else {
+            // tablet-sketch
+            pctx.fillStyle = "#f3efe6";
+            pctx.fillRect(0, 0, w, h);
+            pctx.fillStyle = "rgba(13, 148, 136, 0.25)";
+            pctx.beginPath();
+            pctx.arc(190, 110, 52, 0, Math.PI * 2);
+            pctx.fill();
+            pctx.strokeStyle = "#292524";
+            pctx.lineWidth = 3.5;
+            pctx.strokeRect(42, 62, 125, 95);
+          }
         }
         pctx.restore();
       }
+
+      // Preload images on startup
+      preloadStyleImages();
 
       function buildStyleCards() {
         styleGrid.innerHTML = "";
